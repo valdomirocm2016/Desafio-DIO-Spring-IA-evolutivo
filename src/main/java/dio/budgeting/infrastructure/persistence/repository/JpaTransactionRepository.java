@@ -6,6 +6,7 @@ import dio.budgeting.domain.TransactionRepository;
 import dio.budgeting.infrastructure.persistence.entity.TransactionEntity;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -54,5 +55,14 @@ public class JpaTransactionRepository implements TransactionRepository {
     public void deleteById(UUID id) {
 
         transactionEntityRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Transaction> findAllByTransactionDateBetween(LocalDate startDate, LocalDate endDate) {
+
+        return transactionEntityRepository.findAllByTransactionDateBetween(startDate,endDate)
+                .stream()
+                .map(TransactionEntity::toDomain)
+                .toList();
     }
 }

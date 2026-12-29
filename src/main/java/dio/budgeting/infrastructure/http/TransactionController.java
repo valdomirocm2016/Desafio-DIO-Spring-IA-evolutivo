@@ -17,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -28,13 +29,14 @@ public class TransactionController {
     private final ListAllTransactionsUseCase listAllTransactionsUseCase;
     private final FindTransactionByIdUseCase findTransactionByIdUseCase;
     private final DeleteTransactionUseCase deleteTransactionUseCase;
+    private final FindTransactionsByPeriodUseCase findTransactionsByPeriodUseCase;
 
     private final TranscriptionModel transcriptionModel;
     private final ChatClient chatClient;
     private final TextToSpeechModel textToSpeechModel;
 
     public TransactionController(PersistTransactionUseCase persistTransactionUseCase,
-                                 ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase, ListAllTransactionsUseCase listAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, DeleteTransactionUseCase deleteTransactionUseCase,
+                                 ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase, ListAllTransactionsUseCase listAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, DeleteTransactionUseCase deleteTransactionUseCase, FindTransactionsByPeriodUseCase findTransactionsByPeriodUseCase,
                                  TranscriptionModel transcriptionModel,
                                  @Value("classpath:prompts/system-message.st") Resource systemPrompt,
                                  ChatClient.Builder chatClientBuilder,
@@ -44,6 +46,7 @@ public class TransactionController {
         this.listAllTransactionsUseCase = listAllTransactionsUseCase;
         this.findTransactionByIdUseCase = findTransactionByIdUseCase;
         this.deleteTransactionUseCase = deleteTransactionUseCase;
+        this.findTransactionsByPeriodUseCase = findTransactionsByPeriodUseCase;
         this.transcriptionModel = transcriptionModel;
         this.chatClient = chatClientBuilder
                 .defaultSystem(systemPrompt.getContentAsString(Charset.defaultCharset()))
@@ -98,5 +101,13 @@ public class TransactionController {
     public ResponseEntity<Void> delete(@PathVariable UUID id){
         deleteTransactionUseCase.execute(id);
         return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/period")
+    public ResponseEntity<List<TransactionOutput>> findTransactionsByPeriod(@RequestParam LocalDate startDate, @RequestParam LocalDate endDate){
+
+
+        return ResponseEntity.ok().body(findTransactionsByPeriodUseCase.execute(startDate,endDate));
+
+
     }
 }

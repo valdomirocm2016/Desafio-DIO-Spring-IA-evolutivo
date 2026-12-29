@@ -1,5 +1,6 @@
 package dio.budgeting.domain;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,4 +15,6 @@ public interface TransactionRepository {
     Optional<Transaction> findById(UUID id);
 
     void deleteById(UUID id);
+
+    List<Transaction> findAllByTransactionDateBetween(LocalDate startDate, LocalDate endDate);
 }
