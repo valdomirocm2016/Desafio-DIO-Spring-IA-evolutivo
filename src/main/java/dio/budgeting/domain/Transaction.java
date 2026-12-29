@@ -3,10 +3,11 @@ package dio.budgeting.domain;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Getter
-@AllArgsConstructor
 public class Transaction {
 
     private static final int MAX_DESCRIPTION_LENGTH = 255;
@@ -14,13 +15,29 @@ public class Transaction {
     private String description;
     private long amount;
     private Category category;
+    private LocalDate transactionDate;
+    private LocalDateTime createdAt;
 
-    public Transaction(String description, long amount, Category category) {
+    public Transaction(String description, long amount, Category category, LocalDate transactionDate) {
 
         this.description = validateDescription(description);
         this.amount= validateAmount(amount);
         this.id = new TransactionId();
-        this.category =  Objects.requireNonNull(category, "Categoria não pode ser nulo"); ;
+        this.category =  Objects.requireNonNull(category, "Categoria não pode ser nulo");
+        this.transactionDate=Objects.requireNonNull(transactionDate, "Data da transação não pode ser nula");;
+        this.createdAt= LocalDateTime.now();
+    }
+
+    public Transaction(TransactionId id, String description, long amount,
+                       Category category, LocalDate transactionDate,
+                       LocalDateTime createdAt) {
+
+        this.id = Objects.requireNonNull(id);
+        this.description = validateDescription(description);
+        this.amount = validateAmount(amount);
+        this.category = Objects.requireNonNull(category);
+        this.transactionDate = Objects.requireNonNull(transactionDate);
+        this.createdAt = Objects.requireNonNull(createdAt);
     }
     private static long validateAmount(long amount){
 
