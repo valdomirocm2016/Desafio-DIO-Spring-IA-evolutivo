@@ -7,6 +7,8 @@ import dio.budgeting.infrastructure.persistence.entity.TransactionEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.StreamSupport;
 
 @Repository
@@ -38,5 +40,13 @@ public class JpaTransactionRepository implements TransactionRepository {
         return StreamSupport.stream(iterable.spliterator(),false)
                 .map(TransactionEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Optional<Transaction> findById(UUID id) {
+
+        return transactionEntityRepository.findById(id)
+                .map(TransactionEntity::toDomain);
+
     }
 }
