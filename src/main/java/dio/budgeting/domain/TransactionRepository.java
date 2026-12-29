@@ -12,4 +12,6 @@ public interface TransactionRepository {
     List<Transaction> findAll();
 
     Optional<Transaction> findById(UUID id);
+
+    void deleteById(UUID id);
 }

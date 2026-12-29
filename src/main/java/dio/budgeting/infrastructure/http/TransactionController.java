@@ -1,9 +1,6 @@
 package dio.budgeting.infrastructure.http;
 
-import dio.budgeting.application.FindTransactionByIdUseCase;
-import dio.budgeting.application.ListAllTransactionsUseCase;
-import dio.budgeting.application.ListTransactionsByCategoryUseCase;
-import dio.budgeting.application.PersistTransactionUseCase;
+import dio.budgeting.application.*;
 import dio.budgeting.application.output.TransactionOutput;
 import dio.budgeting.domain.Category;
 import dio.budgeting.infrastructure.http.request.TransactionRequest;
@@ -30,13 +27,14 @@ public class TransactionController {
     private final ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase;
     private final ListAllTransactionsUseCase listAllTransactionsUseCase;
     private final FindTransactionByIdUseCase findTransactionByIdUseCase;
+    private final DeleteTransactionUseCase deleteTransactionUseCase;
 
     private final TranscriptionModel transcriptionModel;
     private final ChatClient chatClient;
     private final TextToSpeechModel textToSpeechModel;
 
     public TransactionController(PersistTransactionUseCase persistTransactionUseCase,
-                                 ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase, ListAllTransactionsUseCase listAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase,
+                                 ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase, ListAllTransactionsUseCase listAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, DeleteTransactionUseCase deleteTransactionUseCase,
                                  TranscriptionModel transcriptionModel,
                                  @Value("classpath:prompts/system-message.st") Resource systemPrompt,
                                  ChatClient.Builder chatClientBuilder,
@@ -45,6 +43,7 @@ public class TransactionController {
         this.listTransactionsByCategoryUseCase = listTransactionsByCategoryUseCase;
         this.listAllTransactionsUseCase = listAllTransactionsUseCase;
         this.findTransactionByIdUseCase = findTransactionByIdUseCase;
+        this.deleteTransactionUseCase = deleteTransactionUseCase;
         this.transcriptionModel = transcriptionModel;
         this.chatClient = chatClientBuilder
                 .defaultSystem(systemPrompt.getContentAsString(Charset.defaultCharset()))
@@ -94,5 +93,10 @@ public class TransactionController {
     public TransactionOutput readbyIdTransaction(@PathVariable UUID id){
 
         return findTransactionByIdUseCase.execute(id);
+    }
+    @DeleteMapping("id/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id){
+        deleteTransactionUseCase.execute(id);
+        return ResponseEntity.noContent().build();
     }
 }

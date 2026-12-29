@@ -49,4 +49,10 @@ public class JpaTransactionRepository implements TransactionRepository {
                 .map(TransactionEntity::toDomain);
 
     }
+
+    @Override
+    public void deleteById(UUID id) {
+
+        transactionEntityRepository.deleteById(id);
+    }
 }
