@@ -79,7 +79,7 @@ public class TransactionController {
     }
 
 
-    @GetMapping("/")
+    @GetMapping
     public List<TransactionOutput> readAllTransaction() {
 
         return listAllTransactionsUseCase.execute();
