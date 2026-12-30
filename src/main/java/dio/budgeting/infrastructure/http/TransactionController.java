@@ -30,13 +30,14 @@ public class TransactionController {
     private final FindTransactionByIdUseCase findTransactionByIdUseCase;
     private final DeleteTransactionUseCase deleteTransactionUseCase;
     private final FindTransactionsByPeriodUseCase findTransactionsByPeriodUseCase;
+    private final UpdateTransactionUseCase updateTransactionUseCase;
 
     private final TranscriptionModel transcriptionModel;
     private final ChatClient chatClient;
     private final TextToSpeechModel textToSpeechModel;
 
     public TransactionController(PersistTransactionUseCase persistTransactionUseCase,
-                                 ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase, ListAllTransactionsUseCase listAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, DeleteTransactionUseCase deleteTransactionUseCase, FindTransactionsByPeriodUseCase findTransactionsByPeriodUseCase,
+                                 ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase, ListAllTransactionsUseCase listAllTransactionsUseCase, FindTransactionByIdUseCase findTransactionByIdUseCase, DeleteTransactionUseCase deleteTransactionUseCase, FindTransactionsByPeriodUseCase findTransactionsByPeriodUseCase, UpdateTransactionUseCase updateTransactionUseCase,
                                  TranscriptionModel transcriptionModel,
                                  @Value("classpath:prompts/system-message.st") Resource systemPrompt,
                                  ChatClient.Builder chatClientBuilder,
@@ -47,6 +48,7 @@ public class TransactionController {
         this.findTransactionByIdUseCase = findTransactionByIdUseCase;
         this.deleteTransactionUseCase = deleteTransactionUseCase;
         this.findTransactionsByPeriodUseCase = findTransactionsByPeriodUseCase;
+        this.updateTransactionUseCase = updateTransactionUseCase;
         this.transcriptionModel = transcriptionModel;
         this.chatClient = chatClientBuilder
                 .defaultSystem(systemPrompt.getContentAsString(Charset.defaultCharset()))
@@ -71,6 +73,7 @@ public class TransactionController {
     ResponseEntity<Resource> transcribe(@RequestParam("file") MultipartFile file) {
         var userMessage = transcriptionModel.transcribe(file.getResource());
         var result = chatClient.prompt().user(userMessage).call().content();
+
 
         byte[] audio = textToSpeechModel.call(result);
         var resource = new ByteArrayResource(audio);
@@ -108,6 +111,21 @@ public class TransactionController {
 
         return ResponseEntity.ok().body(findTransactionsByPeriodUseCase.execute(startDate,endDate));
 
+
+    }
+
+    @PutMapping("/id/{id}")
+    public TransactionResponse  alterTransaction(@PathVariable UUID id,@RequestBody TransactionRequest request){
+
+       var updated= updateTransactionUseCase.execute(id,
+               request.description(),
+               request.amount(),
+               request.category(),
+               request.transactionDate());
+
+        var output = TransactionOutput.from(updated);
+
+        return TransactionResponse.from(output);
 
     }
 }
